@@ -1,0 +1,85 @@
+# Spend categories — used by rules, LLM prompts, and future budget UI.
+default: Uncategorized
+
+categories:
+  - name: Food
+    keywords:
+      - swiggy
+      - zomato
+      - zepto
+      - blinkit
+      - dineout
+      - eatclub
+      - ratnadeep
+      - restaurant
+      - cafe
+      - dominos
+      - mcdonald
+    budget: 15000
+
+  - name: Shopping
+    keywords:
+      - amazon
+      - flipkart
+      - myntra
+      - zudio
+      - dmart
+      - meesho
+      - ajio
+      - nykaa
+    budget: 10000
+
+  - name: Transport
+    keywords:
+      - uber
+      - ola
+      - rapido
+      - irctc
+      - makemytrip
+      - redbus
+      - fuel
+      - petrol
+      - supra fuel
+    budget: 8000
+
+  - name: Bills
+    keywords:
+      - bsnl
+      - airtel
+      - jio
+      - electricity
+      - water bill
+      - rent
+      - nobroker
+      - anarock
+      - apple services
+      - subscription
+    budget: 12000
+
+  - name: Investments
+    keywords:
+      - zerodha
+      - mutual fund
+      - sip
+      - rd installment
+      - iccl
+    budget: null
+
+  - name: Transfer
+    keywords:
+      - credit card bill
+      - atm withdrawal
+      - self transfer
+    budget: null
+
+  - name: Income
+    keywords:
+      - salary
+      - interest paid
+      - lpg subsidy
+      - neft_in
+    budget: null
+
+  - name: Uncategorized
+    keywords: []
+    budget: null

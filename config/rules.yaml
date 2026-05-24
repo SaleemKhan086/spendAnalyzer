@@ -1,0 +1,108 @@
+# Rule-based categorization — higher priority runs first.
+# Match fields: description_contains, description_regex, source_in, type, amount_sign
+
+rules:
+  - name: income_salary
+    category: Income
+    priority: 100
+    match:
+      type: credit
+      description_contains:
+        - salary
+
+  - name: income_interest
+    category: Income
+    priority: 95
+    match:
+      description_contains:
+        - interest paid
+        - lpg subsidy
+
+  - name: transfer_cc_bill
+    category: Transfer
+    priority: 90
+    match:
+      description_contains:
+        - credit card bill payment
+        - ib billpay
+
+  - name: transfer_atm
+    category: Transfer
+    priority: 88
+    match:
+      description_contains:
+        - atm withdrawal
+
+  - name: investments_zerodha
+    category: Investments
+    priority: 80
+    match:
+      description_contains:
+        - zerodha
+        - iccl zer
+
+  - name: investments_rd
+    category: Investments
+    priority: 78
+    match:
+      description_contains:
+        - rd installment
+
+  - name: food_delivery
+    category: Food
+    priority: 70
+    match:
+      description_contains:
+        - swiggy
+        - zomato
+        - zepto
+        - blinkit
+        - eatclub
+        - dineout
+
+  - name: food_grocery
+    category: Food
+    priority: 68
+    match:
+      description_contains:
+        - ratnadeep
+        - dmart
+
+  - name: shopping_retail
+    category: Shopping
+    priority: 60
+    match:
+      description_contains:
+        - amazon
+        - zudio
+        - flipkart
+        - myntra
+
+  - name: transport_travel
+    category: Transport
+    priority: 55
+    match:
+      description_contains:
+        - makemytrip
+        - uber
+        - ola
+        - supra fuel
+
+  - name: bills_utilities
+    category: Bills
+    priority: 50
+    match:
+      description_contains:
+        - bsnl
+        - nobroker
+        - anarock
+        - apple services
+        - sms charges
+
+  - name: bills_ach_generic
+    category: Bills
+    priority: 40
+    match:
+      description_regex:
+        - "^ACH\\s"
+      amount_sign: negative

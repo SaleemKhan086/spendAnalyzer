@@ -1,0 +1,7 @@
+Account Statement For Account: 1234567890123
+IFSC Code: PUNB0001234
+Account Name : ,,Sample Holder
+Statement Period : ,,01/02/2026 , to , 30/04/2026
+Transaction Date,Cheque Number,Withdrawal,Deposit,Balance,Narration
+01/04/2026,,5100.00,,10000.00,UPI/DR/112233445566/iZerodha//zerodha.example/
+02/04/2026,,,5000.00,15000.00,NEFT_IN:REF/ACME CORP SALARY
