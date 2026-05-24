@@ -394,3 +394,19 @@ def _record_to_dict(record: TransactionRecord, accounts: dict[str, Account]) -> 
 
 def format_amount(value: Decimal) -> str:
     return f"{value:,.2f}"
+
+
+def monthly_spend_series(records: list[TransactionRecord]) -> list[tuple[str, Decimal]]:
+    """Return sorted (YYYY-MM, spend) pairs for trend charts."""
+    by_month: dict[str, Decimal] = defaultdict(lambda: Decimal("0"))
+    for record in records:
+        if not include_in_spend(record):
+            continue
+        key = f"{record.date.year:04d}-{record.date.month:02d}"
+        by_month[key] += abs(record.amount)
+    return sorted(by_month.items())
+
+
+def available_month_labels(records: list[TransactionRecord]) -> list[str]:
+    months = {f"{record.date.year:04d}-{record.date.month:02d}" for record in records}
+    return sorted(months, reverse=True)

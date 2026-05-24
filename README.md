@@ -251,6 +251,9 @@ python -m spend_analyzer export --help
 spend_analyzer/     CLI entrypoint
 parsers/            Bank / GPay / card parsers
 services/           Import, normalize, categorize, dedupe, analytics
+web/api/            FastAPI REST API
+web/frontend/       React + Vite dashboard
+scripts/            `dev-api.sh`, `dev-ui.sh`
 db/                 SQLAlchemy schema and repository
 models/             Transaction dataclasses
 config/             YAML rules and aliases
@@ -258,6 +261,39 @@ tests/              Pytest suite and fixtures
 statements/         Your files (local only, gitignored)
 data/               SQLite DB (gitignored)
 ```
+
+## Web dashboard (FastAPI + React)
+
+Local-only stack: API on port **8000**, UI on **5173** — same SQLite DB as the CLI.
+
+**Terminal 1 — API**
+
+```bash
+source venv/bin/activate
+pip install -r requirements.txt
+./scripts/dev-api.sh
+```
+
+**Terminal 2 — UI**
+
+```bash
+./scripts/dev-ui.sh
+```
+
+Open [http://localhost:5173](http://localhost:5173). Vite proxies `/api` to the backend.
+
+| Page | Features |
+|------|----------|
+| **Dashboard** | Spend / in / out, category charts, monthly trend, top merchants |
+| **Transactions** | Search, filters, inline category edit |
+| **Budgets** | Progress vs `config/categories.yaml` |
+| **Categories** | Browse category list and budgets |
+| **Import** | Upload statement; **Normalize**, **Categorize**, **Dedupe** buttons (same as CLI) |
+| **Guide** | Workflow explanation and metric definitions |
+
+Recommended after new files: **Import → Normalize → Categorize → Dedupe**, then **Refresh** in the sidebar.
+
+Sidebar: month picker, account filter, dark/light theme.
 
 ## Privacy
 
