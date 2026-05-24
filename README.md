@@ -60,6 +60,11 @@ python -m spend_analyzer categorize --use-llm --model llama3.2:3b
 
 # 6. Tag cross-source duplicates (bank ↔ GPay ↔ card)
 python -m spend_analyzer dedupe
+
+# 7. Review spending (analytics)
+python -m spend_analyzer summary --month 2026-04
+python -m spend_analyzer budget-status --month 2026-04
+python -m spend_analyzer merchants --month 2026-04 --top 10
 ```
 
 Re-import and refresh existing rows:
@@ -128,6 +133,82 @@ LLM_CATEGORIZE_BATCH_SIZE=5 PYTHONPATH=. python -m spend_analyzer categorize --u
 
 Progress is printed per batch.
 
+## Analytics
+
+After import, categorize, and dedupe, use these commands to review spending. All analytics respect dedupe tags: rows marked `exclude:spend` and categories `Transfer` / `Income` are omitted from **spend** totals (but still appear in raw in/out).
+
+### Date range
+
+Most commands accept either a calendar month or an explicit range:
+
+| Option | Example |
+|--------|---------|
+| `--month YYYY-MM` | `--month 2026-04` |
+| `--from` + `--to` | `--from 2026-02-01 --to 2026-04-30` |
+
+`budget-status` requires `--month` only.
+
+### `summary` — monthly overview
+
+```bash
+python -m spend_analyzer summary --month 2026-04
+```
+
+Prints:
+
+- **Total in** / **Total out** / **Net** — all credits and debits in the period
+- **Spend** — outflows that count as real spending (see above)
+- **By category** — spend grouped by category
+- **By account** — spend per bank / card / GPay account
+
+Optional flags:
+
+```bash
+# Likely subscriptions (same merchant, similar amount, 3+ times across 2+ months)
+python -m spend_analyzer summary --month 2026-04 --recurring
+
+# Unusually large transactions vs category average that month
+python -m spend_analyzer summary --month 2026-04 --anomalies
+
+# Custom date range instead of a single month
+python -m spend_analyzer summary --from 2026-01-01 --to 2026-03-31
+```
+
+### `budget-status` — budget vs actual
+
+Compares spend to monthly budgets in `config/categories.yaml`:
+
+```bash
+python -m spend_analyzer budget-status --month 2026-04
+```
+
+Example output columns: category, spent, budget, percent used, OK/OVER. Categories without a `budget` in YAML still show spend with “no budget set”.
+
+Edit budgets in `config/categories.yaml`, then re-run for the same month.
+
+### `merchants` — top merchants
+
+Ranked by total spend (normalized description), for the period:
+
+```bash
+python -m spend_analyzer merchants --month 2026-04 --top 10
+python -m spend_analyzer merchants --from 2026-04-01 --to 2026-04-30 --top 20
+```
+
+### `export` — CSV or JSON
+
+Export transactions for a period (all fields useful for spreadsheets or backups):
+
+```bash
+mkdir -p exports
+
+python -m spend_analyzer export --month 2026-04 -o exports/april.csv
+python -m spend_analyzer export --month 2026-04 -o exports/april.json --format json
+python -m spend_analyzer export --from 2026-01-01 --to 2026-06-30 -o exports/h1.csv
+```
+
+Exported columns: `id`, `date`, `description`, `amount`, `type`, `category`, `category_source`, `account`, `bank`, `source`, `tags`.
+
 ## Data location
 
 - SQLite database: `data/spend_analyzer.db` (created on first import)
@@ -148,8 +229,8 @@ Fixture-based tests run without real statements. Tests that need files under `st
 
 ```bash
 python -m spend_analyzer --help
-python -m spend_analyzer import --help
-python -m spend_analyzer categorize --help
+python -m spend_analyzer summary --help
+python -m spend_analyzer export --help
 ```
 
 | Command | Description |
@@ -157,15 +238,19 @@ python -m spend_analyzer categorize --help
 | `import <file\|folder>` | Parse and store transactions |
 | `list-accounts` | Show accounts in the database |
 | `normalize` | Re-run merchant normalization on all rows |
-| `categorize` | Apply rules (+ optional `--use-llm`) |
+| `categorize` | Apply rules (+ optional `--use-llm`, `--batch-size`) |
 | `dedupe` | Link duplicates and tag internal transfers |
+| `summary` | In/out, net, spend; `--month` or `--from`/`--to`; `--recurring`, `--anomalies` |
+| `budget-status` | Budget vs actual (`--month` required) |
+| `merchants` | Top merchants (`--top N`, same date options as `summary`) |
+| `export` | Export to CSV/JSON (`-o` path, `--format csv\|json`) |
 
 ## Project layout
 
 ```
 spend_analyzer/     CLI entrypoint
 parsers/            Bank / GPay / card parsers
-services/           Import, normalize, categorize, dedupe
+services/           Import, normalize, categorize, dedupe, analytics
 db/                 SQLAlchemy schema and repository
 models/             Transaction dataclasses
 config/             YAML rules and aliases

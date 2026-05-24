@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import select
@@ -163,6 +164,25 @@ class TransactionRepository:
                 select(TransactionRecord).order_by(TransactionRecord.date, TransactionRecord.id)
             )
         )
+
+    def fetch_transactions_between(
+        self,
+        start: date,
+        end: date,
+        *,
+        account_id: str | None = None,
+    ) -> list[TransactionRecord]:
+        stmt = (
+            select(TransactionRecord)
+            .where(TransactionRecord.date >= start, TransactionRecord.date <= end)
+            .order_by(TransactionRecord.date, TransactionRecord.id)
+        )
+        if account_id:
+            stmt = stmt.where(TransactionRecord.account_id == account_id)
+        return list(self.session.scalars(stmt))
+
+    def accounts_by_id(self) -> dict[str, Account]:
+        return {account.id: account for account in self.list_accounts()}
 
     def fetch_for_categorization(self, *, recategorize: bool = False) -> list[TransactionRecord]:
         records = self.fetch_all_transactions()
